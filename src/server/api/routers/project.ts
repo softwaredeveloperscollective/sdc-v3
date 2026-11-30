@@ -306,21 +306,12 @@ export const projectRouter = createTRPCRouter({
 
       assertCanManage(existingProject, ctx.session.user);
 
-      const existingTechIds = existingProject?.techs.map(t => t.id) || [];
-      const newTechIds = input.techs;
-
-      const techsToAdd = newTechIds.filter(id => !existingTechIds.includes(id));
-      const techsToRemove = existingTechIds.filter(id => !newTechIds.includes(id));
-
-      if (techsToRemove.length > 0) {
-        await ctx.prisma.tech.deleteMany({
-          where: {
-            id: {
-              in: techsToRemove
-            }
-          }
-        });
-      }
+      const existingTechIds = new Set(existingProject.techs.map(t => t.masterTechId));
+      const newTechIds = [...new Set(input.techs)];
+      const techsToAdd = newTechIds.filter(id => !existingTechIds.has(id));
+      const techsToRemove = existingProject.techs
+        .filter(tech => !newTechIds.includes(tech.masterTechId))
+        .map(tech => tech.id);
 
       return ctx.prisma.project.update({
         where: {
@@ -330,11 +321,9 @@ export const projectRouter = createTRPCRouter({
           name: input.name,
           description: input.description,
           techs: {
-            disconnect: techsToRemove.map(id => ({ id})),
-            connectOrCreate: techsToAdd.map(tech => ({
-              where: { id: tech},
-              create: {masterTechId: tech }
-            }))
+            // Nested writes keep removals, additions, and project edits atomic.
+            deleteMany: { id: { in: techsToRemove } },
+            create: techsToAdd.map(masterTechId => ({ masterTechId })),
           }
         },
         include: {
