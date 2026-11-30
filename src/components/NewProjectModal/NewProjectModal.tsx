@@ -181,6 +181,9 @@ export default function NewProjectModal({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative w-full transform overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left shadow-xl transition-all sm:my-8 sm:max-w-3xl sm:p-6">
+                <Dialog.Title className="mb-5 text-2xl font-bold tracking-tight text-gray-900">
+                  {mode === 'edit' ? 'Edit project' : 'Create a project'}
+                </Dialog.Title>
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   {/* @ts-ignore */}
                   <form onSubmit={handleSubmit(onSubmit)}>
@@ -190,19 +193,24 @@ export default function NewProjectModal({
                           <div className="col-span-6 sm:col-span-3 ">
                             <label
                               htmlFor="title"
-                              className="block text-sm font-medium text-gray-700"
+                              className="block text-base font-semibold text-gray-900"
                             >
-                              Title
+                              Project title
                             </label>
                             <input
                               type="text"
                               id="title"
+                              placeholder="Give your project a name"
+                              aria-describedby="project-title-hint"
                               {...register("title", {
                                 required: true,
                               })}
                               autoComplete="title"
-                              className="mt-1 block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-gray-500 focus:ring-gray-500 sm:text-sm"
+                              className="mt-2 block w-full rounded-lg border-2 border-gray-400 bg-white px-4 py-3 text-xl font-semibold leading-7 text-gray-950 shadow-sm placeholder:font-normal placeholder:text-gray-500 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                             />
+                            <p id="project-title-hint" className="mt-2 text-sm text-gray-600">
+                              This is the name people will see on your project card.
+                            </p>
                           </div>
 
                           <div className="col-span-6 sm:col-span-3">
