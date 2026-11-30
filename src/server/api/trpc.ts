@@ -118,3 +118,19 @@ const enforceUserIsAuthed = t.middleware(({ ctx, next }) => {
  * @see https://trpc.io/docs/procedures
  */
 export const protectedProcedure = t.procedure.use(enforceUserIsAuthed);
+
+
+/** Administrative changes must be authorized on the server, not just in the UI. */
+export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.session.user.role !== "ADMIN") {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next();
+});
+
+export const editorProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (!["ADMIN", "MOD"].includes(ctx.session.user.role)) {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next();
+});

@@ -1,4 +1,5 @@
 import { Dialog, Transition } from "@headlessui/react";
+import useUserSession from "@/hooks/useUserSession";
 import { Fragment, useRef } from "react";
 import { api } from "@/utils/api";
 import StyledCircleLoader from "@/components/StyledCircleLoader/StyledCircleLoader";
@@ -12,6 +13,7 @@ export default function ManageMembersModal({
   isOpen,
   setIsOpen,
 }: ManageMembersModalProps) {
+  const user = useUserSession();
   const cancelButtonRef = useRef(null);
   const utils = api.useContext();
 
@@ -134,7 +136,7 @@ export default function ManageMembersModal({
                                   onChange={(e) => {
                                     void handleRoleChange(user.id, e.target.value as "USER" | "MOD" | "ADMIN");
                                   }}
-                                  disabled={isUpdating}
+                                  disabled={isUpdating || user?.role !== "ADMIN"}
                                   className={`rounded-full px-3 py-1 text-xs font-semibold border-0 focus:ring-2 focus:ring-gray-500 ${
                                     user.role === "ADMIN"
                                       ? "bg-purple-100 text-purple-800"
