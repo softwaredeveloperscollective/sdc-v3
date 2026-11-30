@@ -9,7 +9,10 @@ import StyledCircleLoader from "../StyledCircleLoader/StyledCircleLoader";
 import SelectProjectModal from "../SelectProjecModal/SelectProjectModal";
 import NewProjectModal from "@/components/NewProjectModal/NewProjectModal";
 import QRCodeButton from "./QRCodeButton";
-import type { ImportedProject, ImportedProjectTech } from "@/types/ProjectsType";
+import type {
+  ImportedProject,
+  ImportedProjectTech,
+} from "@/types/ProjectsType";
 import NewEventModal from "@/components/NewEventModal/NewEventModal";
 import { formatDateForDisplayLong } from "@/helpers/dateFormatters";
 
@@ -34,14 +37,15 @@ export default function EventDetailHeader({
 }: EventDetailHeader) {
   const [isNew, setIsNew] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [importedProject, setImportedProject] = useState<ImportedProject | null>(null);
+  const [importedProject, setImportedProject] =
+    useState<ImportedProject | null>(null);
   const [isEditEventOpen, setIsEditEventOpen] = useState<boolean>(false);
 
   const [loading, setLoading] = useState<boolean>(false);
   const user = useUserSession();
   const utils = api.useContext();
   const router = useRouter();
-  
+
   const { data: eventData } = api.events.findUnique.useQuery(
     { id: eventId || "" },
     { enabled: !!eventId }
@@ -51,92 +55,98 @@ export default function EventDetailHeader({
     setLoading(true);
     await attendEvent({
       eventId: eventId || "",
-
     });
     setLoading(false);
   };
 
-  const { mutateAsync: attendEvent } =
-    api.events.attendEvent.useMutation({
-      onSuccess: async () => {
-        await utils.events.findUnique.invalidate({
-          id: eventId,
-        });
-      },
-    });
+  const { mutateAsync: attendEvent } = api.events.attendEvent.useMutation({
+    onSuccess: async () => {
+      await utils.events.findUnique.invalidate({
+        id: eventId,
+      });
+    },
+  });
 
-  const { mutateAsync: leaveEvent } =
-    api.events.leaveEvent.useMutation({
-      onSuccess: async () => {
-        await utils.events.findUnique.invalidate({
-          id: eventId,
-        });
-      },
-    });
+  const { mutateAsync: leaveEvent } = api.events.leaveEvent.useMutation({
+    onSuccess: async () => {
+      await utils.events.findUnique.invalidate({
+        id: eventId,
+      });
+    },
+  });
 
   const handleLeaveEvent = async () => {
     await leaveEvent({
       eventId: eventId || "",
-
     });
   };
 
   return loading ? (
     <StyledCircleLoader />
   ) : (
-    <div className="overflow-hidden bg-white py-2 px-4 shadow sm:rounded-lg">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <SelectProjectModal
         isOpen={isOpen}
         setIsOpen={setIsOpen}
         setIsNew={setIsNew}
         setImportedProject={setImportedProject}
       />
-      <NewProjectModal 
-        isOpen={isNew} 
+      <NewProjectModal
+        isOpen={isNew}
         setIsOpen={setIsNew}
-        initialData={importedProject ? {
-          title: importedProject.name,
-          description: importedProject.description,
-          techs: importedProject.techs.map((t: ImportedProjectTech) => ({
-            id: t.id,
-            masterTechId: t.tech.id,
-            tech: {
-              id: t.tech.id,
-              label: t.tech.label,
-              imgUrl: t.tech.imgUrl
-            }
-          }))
-        } : undefined}
+        initialData={
+          importedProject
+            ? {
+                title: importedProject.name,
+                description: importedProject.description,
+                techs: importedProject.techs.map((t: ImportedProjectTech) => ({
+                  id: t.id,
+                  masterTechId: t.tech.id,
+                  tech: {
+                    id: t.tech.id,
+                    label: t.tech.label,
+                    imgUrl: t.tech.imgUrl,
+                  },
+                })),
+              }
+            : undefined
+        }
       />
-      <NewEventModal 
-        isOpen={isEditEventOpen} 
+      <NewEventModal
+        isOpen={isEditEventOpen}
         setIsOpen={setIsEditEventOpen}
-        eventData={eventData ? {
-          id: eventData.id,
-          name: eventData.name,
-          date: eventData.date,
-          location: eventData.location,
-          description: eventData.description,
-          startTime: eventData.startTime,
-          chapterId: eventData.chapterId,
-        } : undefined}
+        eventData={
+          eventData
+            ? {
+                id: eventData.id,
+                name: eventData.name,
+                date: eventData.date,
+                location: eventData.location,
+                description: eventData.description,
+                startTime: eventData.startTime,
+                chapterId: eventData.chapterId,
+              }
+            : undefined
+        }
         mode="edit"
       />
-      <div className="flex flex-row justify-between px-4 py-5 sm:px-6">
+      <div className="flex flex-col gap-6 bg-slate-900 px-6 py-8 text-white sm:px-8">
         <div>
-          <h3 className="text-lg font-medium leading-6 text-gray-700">
-            Event Details
-          </h3>
-          <p className="mt-1 max-w-2xl text-sm text-gray-500">{name}</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-indigo-200">
+            Software Developers Collective · Event
+          </p>
+          <h1 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {name}
+          </h1>
         </div>
 
-        <div>
+        <div className={!user ? undefined : "hidden"}>
           {!user && (
-            <div className="flex space-x-4">
+            <div className="flex flex-wrap items-center gap-3">
               <QRCodeButton link={window.location.href} />
               <button
                 type="button"
-                className="inline-flex items-center rounded-md border border-transparent bg-gray-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+                className="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                 onClick={() => void signIn()}
               >
                 Attend Event
@@ -144,9 +154,9 @@ export default function EventDetailHeader({
             </div>
           )}
         </div>
-        <div>
+        <div className={user ? undefined : "hidden"}>
           {user && (
-            <div className="flex space-x-4">
+            <div className="flex flex-wrap items-center gap-3">
               <QRCodeButton link={window.location.href} />
               <button
                 type="button"
@@ -170,7 +180,7 @@ export default function EventDetailHeader({
               </button>
               <button
                 type="button"
-                className="inline-flex items-center rounded-md border border-transparent bg-gray-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+                className="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                 onClick={() => setIsOpen(true)}
               >
                 Add Project
@@ -179,14 +189,14 @@ export default function EventDetailHeader({
                 <>
                   <button
                     type="button"
-                    className="inline-flex items-center rounded-md border border-transparent bg-gray-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+                    className="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                     onClick={() => setIsEditEventOpen(true)}
                   >
                     Edit Event
                   </button>
                   <button
                     type="button"
-                    className="inline-flex items-center rounded-md border border-transparent bg-gray-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+                    className="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                     onClick={() =>
                       void router.push(`${eventId ?? ""}/user-management`)
                     }
@@ -199,26 +209,40 @@ export default function EventDetailHeader({
           )}
         </div>
       </div>
-      <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-        <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Date</dt>
-            <dd className="mt-1 text-sm text-gray-900">
+      <div className="px-6 py-7 sm:px-8">
+        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-xl bg-slate-50 p-4">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Date
+            </dt>
+            <dd className="mt-2 text-base font-medium leading-7 text-slate-900">
               {formatDateForDisplayLong(date)}
             </dd>
           </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Start Time</dt>
-            <dd className="mt-1 text-sm text-gray-900">{startTime}</dd>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Start Time
+            </dt>
+            <dd className="mt-2 text-base font-medium leading-7 text-slate-900">
+              {startTime}
+            </dd>
           </div>
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500">Location</dt>
-            <dd className="mt-1 text-sm text-gray-900">{location}</dd>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Location
+            </dt>
+            <dd className="mt-2 text-base font-medium leading-7 text-slate-900">
+              {location}
+            </dd>
           </div>
 
-          <div className="sm:col-span-2">
-            <dt className="text-sm font-medium text-gray-500">Description</dt>
-            <dd className="mt-1 text-sm text-gray-900">{description}</dd>
+          <div className="border-t border-slate-100 pt-6 sm:col-span-2 lg:col-span-3">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              About this event
+            </dt>
+            <dd className="mt-3 max-w-4xl whitespace-pre-line text-base leading-8 text-slate-600">
+              {description}
+            </dd>
           </div>
         </dl>
       </div>

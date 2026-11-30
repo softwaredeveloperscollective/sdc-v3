@@ -4,6 +4,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
 import React from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { api } from "@/utils/api";
 import EventDetailHeader from "@/components/EventDetailHeader/EventDetailHeader";
@@ -32,12 +33,11 @@ type EventWithProjects = {
   members: Member[];
 };
 
-function isEventWithProjects(eventData: any): eventData is EventWithProjects { // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+function isEventWithProjects(eventData: any): eventData is EventWithProjects {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   if (!eventData) return false; // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   return !!eventData && Array.isArray(eventData.projects); // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-
 }
-
 
 type EventWithMembers = {
   members: Member[];
@@ -58,31 +58,40 @@ export default function EventDetailPage() {
     { enabled: !!router.query.id }
   );
 
-  console.log(event.data);
-
   if (event.isError) return <div>{JSON.stringify(event.error)}</div>;
-  if (event.isLoading) return <StyledCircleLoader isLoading={event.isLoading} />;
+  if (event.isLoading)
+    return <StyledCircleLoader isLoading={event.isLoading} />;
 
-  const isUserAttendEvent = event.data != null && 'members' in event.data && Array.isArray(event.data.members) ?
-    event.data.members.some((member: Member) => member.isCurrentUserMember) : false;
+  const isUserAttendEvent =
+    event.data != null &&
+    "members" in event.data &&
+    Array.isArray(event.data.members)
+      ? event.data.members.some((member: Member) => member.isCurrentUserMember)
+      : false;
 
   return (
-    <div className="p-4">
-      <EventDetailHeader
-        eventId={router.query.id as string}
-        date={event.data?.date}
-        name={event.data?.name}
-        description={event.data?.description}
-        location={event.data?.location}
-        startTime={event.data?.startTime}
-        isUserAttendEvent={isUserAttendEvent}
-      />
-      <ProjectCards
-        projects={
-          isEventWithProjects(event.data) ? event.data.projects : []
-        }
-        isUserAttendEvent={isUserAttendEvent}
-      />
-    </div>
+    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:py-12">
+      <div className="mx-auto max-w-7xl">
+        <Link
+          href="/events"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+        >
+          <span aria-hidden="true">←</span> All events
+        </Link>
+        <EventDetailHeader
+          eventId={router.query.id as string}
+          date={event.data?.date}
+          name={event.data?.name}
+          description={event.data?.description}
+          location={event.data?.location}
+          startTime={event.data?.startTime}
+          isUserAttendEvent={isUserAttendEvent}
+        />
+        <ProjectCards
+          projects={isEventWithProjects(event.data) ? event.data.projects : []}
+          isUserAttendEvent={isUserAttendEvent}
+        />
+      </div>
+    </main>
   );
 }
