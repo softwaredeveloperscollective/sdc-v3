@@ -90,7 +90,7 @@ const QRCodeButton: React.FC<Props> = (props) => {
         aria-label="Show event QR code"
         title="Share this event"
         dangerouslySetInnerHTML={{ __html: svg }}
-        className="w-14 shrink-0 overflow-hidden rounded-lg border border-white/20 bg-white p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300"
+        className="w-36 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-white p-2 sm:w-44 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300"
         onClick={() => toggle()}
       />
     </>
