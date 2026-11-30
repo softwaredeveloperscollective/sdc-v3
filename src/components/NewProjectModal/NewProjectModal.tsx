@@ -201,7 +201,7 @@ export default function NewProjectModal({
                                 required: true,
                               })}
                               autoComplete="title"
-                              className="mt-1 block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-gray-500 focus:ring-gray-500 sm:text-sm"
+                              className="mt-2 block w-full rounded-lg border-2 border-gray-400 bg-white px-4 py-3 text-xl font-semibold leading-7 text-gray-950 shadow-sm placeholder:font-normal placeholder:text-gray-500 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                             />
                           </div>
 
