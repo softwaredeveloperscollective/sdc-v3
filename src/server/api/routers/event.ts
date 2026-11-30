@@ -107,7 +107,6 @@ export const eventRouter = createTRPCRouter({
               author: {
                 select: {
                   id: true,
-                  email: true,
                   name: true,
                 },
               },

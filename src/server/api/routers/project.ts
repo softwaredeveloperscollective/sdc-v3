@@ -118,7 +118,6 @@ export const projectRouter = createTRPCRouter({
           author: {
             select: {
               id: true,
-              email: true,
               name: true,
             },
           },
