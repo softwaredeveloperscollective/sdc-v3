@@ -23,7 +23,10 @@ interface ProjectCardProps {
   isUserAttendEvent: boolean;
 }
 
-export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardProps) {
+export default function ProjectCard({
+  project,
+  isUserAttendEvent,
+}: ProjectCardProps) {
   const utils = api.useContext();
   const user = useUserSession();
   const isUserAttendingEvent: boolean = isUserAttendEvent;
@@ -36,16 +39,16 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
         });
       },
     });
-  const { mutateAsync: deleteComment } =
-  api.projects.deleteComment.useMutation({
+  const { mutateAsync: deleteComment } = api.projects.deleteComment.useMutation(
+    {
       onSuccess: async () => {
         await utils.events.findUnique.invalidate({
           id: project.eventId,
         });
       },
-  });
-  const { mutateAsync: editComment } =
-  api.projects.updateComment.useMutation({
+    }
+  );
+  const { mutateAsync: editComment } = api.projects.updateComment.useMutation({
     onSuccess: async () => {
       await utils.events.findUnique.invalidate({
         id: project.eventId,
@@ -57,7 +60,6 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
     await createComment({
       comment: data.comment,
       projectId: project.id,
-
     });
 
     reset();
@@ -94,7 +96,6 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const { data: likeExists } = api.likes.findUnique.useQuery(
     {
       projectId: project?.id,
-
     },
     {
       enabled: !!user?.id,
@@ -150,14 +151,13 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
         await utils.events.findUnique.invalidate({
           id: project.eventId,
         });
-    }
+      },
     });
 
   const handleAttendEvent = async () => {
     console.log("userID: ", user?.role);
     await attendEvent({
       eventId: project.eventId || "",
-
     });
   };
 
@@ -173,14 +173,12 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const handleJoinProject = async () => {
     await joinProject({
       projectId: project.id,
-
     });
 
     // add user to the event if not already not attending
     if (!isUserAttendingEvent) {
       await attendEvent({
         eventId: project.eventId,
-
       });
     }
   };
@@ -188,12 +186,13 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const handleLeaveProject = async () => {
     await leaveProject({
       projectId: project.id,
-
     });
   };
 
   const handleDeleteProject = async () => {
-    const confirmed = window.confirm('Are you sure you want to delete this project?');
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this project?"
+    );
 
     if (confirmed) {
       try {
@@ -206,7 +205,11 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
     }
   };
 
-  const handleEditProject = async (name: string, description: string, techs: string[]) => {
+  const handleEditProject = async (
+    name: string,
+    description: string,
+    techs: string[]
+  ) => {
     await editProject({
       projectId: project.id,
       name,
@@ -214,12 +217,11 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
       techs,
     });
     setIsEditModalOpen(false);
-  }
+  };
 
   const handleUpvote = async () => {
     await mutateAsync({
       projectId: project.id,
-
     });
   };
 
@@ -228,7 +230,7 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
       projectId: project.id,
       name: project.name,
       description: project.description,
-      techs: project.techs.map(t => t.masterTechId),
+      techs: project.techs.map((t) => t.masterTechId),
     });
     setIsEditModalOpen(false);
   };
@@ -244,19 +246,19 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
       />
       <div
         key={project.id}
-        className="flex w-full flex-col overflow-hidden rounded-lg shadow-lg"
+        className="flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
       >
         <div className="flex flex-1 flex-col justify-between bg-white p-6">
           <div className="flex-1">
-            <div className="mt-2 block">
-              <div className="text-xl font-semibold text-gray-700">
+            <div className="block">
+              <h3 className="break-words text-xl font-bold leading-7 tracking-tight text-slate-900">
                 {project.name}
-              </div>
+              </h3>
               <div className="py-2">
                 <TechTagRow techs={project.techs} />
               </div>
               {user && (
-              <div className="py-2 flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <PillButton
                     label={
                       joinProjectIsLoading || leaveProjectIsLoading
@@ -276,25 +278,19 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
                         : handleJoinProject
                     }
                   />
-              {(user.id === project.author.id || user.role === "MOD" || user.role === "ADMIN") && (
+                  {(user.id === project.author.id ||
+                    user.role === "MOD" ||
+                    user.role === "ADMIN") && (
                     <div className="flex space-x-4">
                       <PillButton
-                  label={
-                    editProjectIsLoading
-                    ? "Loading..."
-                    : "Edit"
-                  }
+                        label={editProjectIsLoading ? "Loading..." : "Edit"}
                         isMember={project?.isMember}
                         isUserPartOfAnyProject={false}
                         isLoading={editProjectIsLoading}
                         handleClick={() => setIsEditModalOpen(true)}
                       />
                       <PillButton
-                  label={
-                    deleteProjectIsLoading
-                    ? "Loading..."
-                    : "Delete" 
-                  }
+                        label={deleteProjectIsLoading ? "Loading..." : "Delete"}
                         isMember={project?.isMember}
                         isUserPartOfAnyProject={false}
                         isLoading={deleteProjectIsLoading}
@@ -311,21 +307,19 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
                 </div>
               )}
               <div
-                className="prose mt-3 text-base leading-none text-gray-500"
+                className="prose prose-sm mt-5 max-w-none break-words text-base leading-7 text-slate-600 prose-headings:leading-snug prose-headings:text-slate-900 prose-a:break-words prose-a:text-indigo-700 prose-pre:overflow-x-auto"
                 dangerouslySetInnerHTML={{ __html: project.description }}
               />
             </div>
           </div>
-          <div className="mt-6 flex flex-row items-center justify-between">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
             <div className="flex flex-row items-center gap-10">
               <div>
                 <span className="text-sm font-medium text-gray-900">
                   {project.author.name}
                 </span>
                 <div className="flex space-x-1 text-sm text-gray-500">
-                  <div>
-                    {formatDateForDisplayLong(project.createdAt)}
-                  </div>
+                  <div>{formatDateForDisplayLong(project.createdAt)}</div>
                 </div>
               </div>
             </div>
