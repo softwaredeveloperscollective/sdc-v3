@@ -5,8 +5,16 @@ export async function checkAndCreateEvent(year: number, month: number): Promise<
   try {
     const lastSaturday = getLastSaturdayOfMonth(year, month);
 
+    const defaultChapter = await prisma.chapter.findFirst({
+      where: { name: "Calgary", isActive: true }
+    });
+    if (!defaultChapter) {
+      throw new Error("An active Calgary chapter is required to schedule events");
+    }
+
     const existingEvent = await prisma.event.findFirst({
       where: {
+        chapterId: defaultChapter.id,
         date: {
           gte: new Date(lastSaturday.getFullYear(), lastSaturday.getMonth(), lastSaturday.getDate()),
           lt: new Date(lastSaturday.getFullYear(), lastSaturday.getMonth(), lastSaturday.getDate() + 1)
@@ -19,10 +27,6 @@ export async function checkAndCreateEvent(year: number, month: number): Promise<
       return;
     }
 
-    const defaultChapter = await prisma.chapter.findFirst({
-      where: { name: "Calgary" }
-    });
-
     const newEvent = await prisma.event.create({
       data: {
         name: `${lastSaturday.toLocaleString('default', { month: 'long' })} ${lastSaturday.getDate()} - Project-based Mini-Hackathon`,
@@ -32,7 +36,7 @@ export async function checkAndCreateEvent(year: number, month: number): Promise<
         startTime: "10:00 AM",
         image: null,
         isFeatured: false,
-        chapterId: defaultChapter?.id || null,
+        chapterId: defaultChapter.id,
       }
     });
 
