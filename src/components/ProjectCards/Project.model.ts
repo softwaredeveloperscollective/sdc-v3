@@ -28,7 +28,6 @@ interface Count {
 
 interface Author {
   id: string;
-  email: string;
   name: string;
 }
 

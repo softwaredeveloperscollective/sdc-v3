@@ -1,24 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
-import { User } from "@prisma/client";
+import type { RouterOutputs } from "@/utils/api";
 import { format } from "date-fns";
 import Image from "next/image";
 import React from "react";
 
 interface UserCardProps {
-  userData:
-    | (User & {
-        techs: {
-          tech: {
-            label: string;
-            imgUrl: string;
-          };
-          id: string;
-        }[];
-      })
-    | null
-    | undefined;
+  userData: RouterOutputs["users"]["getById"] | undefined;
 }
 
 export default function UserCard({ userData }: UserCardProps) {

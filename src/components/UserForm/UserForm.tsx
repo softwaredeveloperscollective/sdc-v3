@@ -1,24 +1,14 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { ProfileEditProps } from "@/pages/user/[id]";
-import { User } from "@prisma/client";
+import type { RouterOutputs } from "@/utils/api";
 import Image from "next/image";
 import React, { Dispatch, SetStateAction } from "react";
 import { useForm } from "react-hook-form";
 import GenericInput from "../atoms/Input/GenericInput";
 
 interface UserFormProps {
-  user:
-    | (User & {
-        techs: {
-          id: string;
-          tech: {
-            label: string;
-            imgUrl: string;
-          };
-        }[];
-      })
-    | null;
+  user: RouterOutputs["users"]["getById"];
   onSubmit: (data: ProfileEditProps) => Promise<void>;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 }

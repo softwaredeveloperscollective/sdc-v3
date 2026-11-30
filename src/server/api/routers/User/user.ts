@@ -2,12 +2,13 @@ import {
   createTRPCRouter,
   protectedProcedure,
   adminProcedure,
+  editorProcedure,
   publicProcedure,
 } from "@/server/api/trpc";
 import { z } from "zod";
 
 export const userRouter = createTRPCRouter({
-  getAll: publicProcedure.query(async ({ ctx }) => {
+  getAll: editorProcedure.query(async ({ ctx }) => {
     return await ctx.prisma.user.findMany({
       select: {
         id: true,
@@ -23,6 +24,7 @@ export const userRouter = createTRPCRouter({
     });
   }),
 
+  // These contacts are intentionally displayed for technology-stack requests.
   getAdmins: publicProcedure.query(async ({ ctx }) => {
     const admins = await ctx.prisma.user.findMany({
       where: {
@@ -67,9 +69,16 @@ export const userRouter = createTRPCRouter({
         where: {
           id: input.id,
         },
-        include: {
-          // id: true,
-          // role: true,
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          title: true,
+          github: true,
+          twitter: true,
+          linkedin: true,
+          website: true,
+          createdAt: true,
           techs: {
             select: {
               id: true,
