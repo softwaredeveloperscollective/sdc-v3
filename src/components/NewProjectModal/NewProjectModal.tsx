@@ -190,19 +190,24 @@ export default function NewProjectModal({
                           <div className="col-span-6 sm:col-span-3 ">
                             <label
                               htmlFor="title"
-                              className="block text-sm font-medium text-gray-700"
+                              className="block text-base font-semibold text-gray-900"
                             >
-                              Title
+                              Project title
                             </label>
                             <input
                               type="text"
                               id="title"
+                              placeholder="Give your project a name"
+                              aria-describedby="project-title-hint"
                               {...register("title", {
                                 required: true,
                               })}
                               autoComplete="title"
                               className="mt-2 block w-full rounded-lg border-2 border-gray-400 bg-white px-4 py-3 text-xl font-semibold leading-7 text-gray-950 shadow-sm placeholder:font-normal placeholder:text-gray-500 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                             />
+                            <p id="project-title-hint" className="mt-2 text-sm text-gray-600">
+                              This is the name people will see on your project card.
+                            </p>
                           </div>
 
                           <div className="col-span-6 sm:col-span-3">
