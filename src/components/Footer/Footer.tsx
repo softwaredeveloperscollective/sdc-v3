@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import React from "react";
+import Link from "next/link";
 
 interface NavProps {
   className: string;
@@ -65,6 +66,9 @@ const Footer = () => {
     <footer className="bg-white">
       <div className="mx-auto max-w-7xl py-12 px-4 sm:px-6 md:flex md:items-center md:justify-between lg:px-8">
         <div className="flex justify-center space-x-6 md:order-2">
+          <Link href="/#support" className="text-sm font-semibold text-emerald-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
+            Support us
+          </Link>
           {navigation.map((item) => (
             <a
               key={item.name}
