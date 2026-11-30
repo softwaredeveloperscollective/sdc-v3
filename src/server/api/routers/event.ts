@@ -9,6 +9,12 @@ import {
   publicProcedure,
 } from "@/server/api/trpc";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
+
+const unassignedAttendeesWhere = (eventId: string): Prisma.UserWhereInput => ({
+  memberOfEvents: { some: { id: eventId } },
+  memberOfProjects: { none: { eventId } },
+});
 import { createEventSchema } from "./schema/event.schema";
 
 const parseLocalDate = (dateString: string | Date): Date => {
@@ -251,16 +257,10 @@ export const eventRouter = createTRPCRouter({
     )
     .query(async ({ ctx, input }) => {
       const usersAttendingEventNotInProjects = await ctx.prisma.user.findMany({
-        where: {
-          memberOfEvents: {
-            some: {
-              id: input.eventId,
-            },
-          },
-        },
+        where: unassignedAttendeesWhere(input.eventId),
         select: {
+          id: true,
           name: true,
-          // email: true,
         },
       });
 
@@ -268,65 +268,32 @@ export const eventRouter = createTRPCRouter({
     }),
 
   autoAssignUsersToProjects: editorProcedure
-    .input(z.object({ eventId: z.string() })) // Taking event ID as input
-    .mutation(async ({ ctx, input }) => {
-      // Fetch users attending the specific event and not in any project
-      const usersInEventNotInProjects = await ctx.prisma.user.findMany({
-        where: {
-          memberOfEvents: {
-            some: {
-              id: input.eventId, // Filtering users based on event participation
-            },
-          },
-          // NOT: {
-          //   projects: {
-          //     some: { eventId: input.eventId }, // Ensuring they are not part of any project
-          //   },
-          // },
-        },
+    .input(z.object({ eventId: z.string() }))
+    .mutation(({ ctx, input }) => ctx.prisma.$transaction(async (prisma) => {
+      const users = await prisma.user.findMany({
+        where: unassignedAttendeesWhere(input.eventId),
+        select: { id: true },
+        orderBy: { id: "asc" },
       });
-
-      // Fetch existing projects
-      const projects = await ctx.prisma.project.findMany({
-        where: {
-          // Assuming there's a relation or field that links projects to events
-          eventId: input.eventId, // Filter projects by the event
-        },
+      const projects = await prisma.project.findMany({
+        where: { eventId: input.eventId },
+        orderBy: { id: "asc" },
       });
 
       if (projects.length === 0) {
-        return {
-          status: "error",
-          message: "No projects available for assignment.",
-        };
+        return { status: "error", message: "No projects available for assignment." };
       }
 
-      // Assigning users to projects
-      const updateUserPromises = usersInEventNotInProjects
-        .map((user, index) => {
-          // console.log(user.techs);
-          const project = projects[index % projects.length]; // Round-robin assignment
-          if (project !== undefined) {
-            return ctx.prisma.user.update({
-              where: { id: user.id },
-              data: {
-                memberOfProjects: {
-                  connect: { id: project.id },
-                },
-              },
-            });
-          }
-          return null;
-        })
-        .filter((p) => p !== null);
-
-      await Promise.all(updateUserPromises);
-
-      return {
-        status: "success",
-        message: "Users assigned to projects successfully.",
-      };
-    }),
+      for (const [index, user] of users.entries()) {
+        const project = projects[index % projects.length];
+        if (!project) continue;
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { memberOfProjects: { connect: { id: project.id } } },
+        });
+      }
+      return { status: "success", message: "Users assigned to projects successfully." };
+    })),
 
   // function to leave the event
 
