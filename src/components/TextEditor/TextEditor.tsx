@@ -1,11 +1,8 @@
-import type { Editor } from "@tiptap/react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
-import BulletList from "@tiptap/extension-bullet-list";
-import OrderedList from "@tiptap/extension-ordered-list";
-import ListItem from "@tiptap/extension-list-item";
-import React from "react";
+import { useEffect, useId } from "react";
+
+import { EditorToolbar } from "./EditorToolbar";
 
 type TextEditorProps = {
   value: string;
@@ -14,161 +11,83 @@ type TextEditorProps = {
 };
 
 export function TextEditor({ value, name, onChange }: TextEditorProps) {
+  const hintId = useId();
   const editor = useEditor({
     content: value,
     extensions: [
       StarterKit.configure({
-        bulletList: false,
-        orderedList: false,
-        listItem: false,
+        link: { openOnClick: false, defaultProtocol: "https" },
       }),
-      Underline,
-      BulletList,
-      OrderedList,
-      ListItem,
     ],
+    editorProps: {
+      attributes: {
+        id: name,
+        role: "textbox",
+        "aria-label": "Project description",
+        "aria-multiline": "true",
+        "aria-describedby": hintId,
+        class:
+          "prose prose-sm max-w-none min-h-[260px] px-5 py-4 outline-none break-words prose-pre:overflow-x-auto prose-a:text-indigo-600",
+      },
+    },
     onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
       onChange({
-        target: {
-          name,
-          value: html,
-        },
+        target: { name, value: editor.isEmpty ? "" : editor.getHTML() },
       });
     },
     immediatelyRender: false,
   });
+
+  // Apply parent form resets without emitting another change or resetting the cursor as you type.
+  useEffect(() => {
+    if (editor && value !== editor.getHTML() && !(editor.isEmpty && !value)) {
+      editor.commands.setContent(value, { emitUpdate: false });
+    }
+  }, [editor, value]);
+
+  const state = useEditorState({
+    editor,
+    selector: ({ editor }) =>
+      editor
+        ? {
+            empty: editor.isEmpty,
+            words: editor.getText().trim().split(/\s+/).filter(Boolean).length,
+          }
+        : null,
+  });
+  const empty = state?.empty ?? editor?.isEmpty ?? true;
+  const words =
+    state?.words ??
+    editor?.getText().trim().split(/\s+/).filter(Boolean).length ??
+    0;
+
   return (
-    <div>
-      <MenuBar editor={editor} />
-      <div
-        className="prose min-h-[200px] max-w-[500px] cursor-text rounded border border-gray-300 p-4 focus:outline-none"
-        onClick={() => editor?.commands.focus()}
-      >
+    <div className="mt-2 overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
+      {editor ? (
+        <EditorToolbar editor={editor} />
+      ) : (
+        <p className="p-3 text-sm text-gray-500">Loading editor…</p>
+      )}
+      <div className="relative">
+        {empty && (
+          <p
+            aria-hidden="true"
+            className="pointer-events-none absolute left-5 right-5 top-4 text-sm text-gray-400"
+          >
+            What are you building? Describe your idea, goals, and how others can
+            help.
+          </p>
+        )}
         <EditorContent editor={editor} />
       </div>
-    </div>
-  );
-}
-
-function MenuBar({ editor }: { editor: Editor | null }) {
-  // Read the current editor's state, and re-render the component when it changes
-  const editorState = useEditorState({
-    editor,
-    selector: (ctx) => {
-      return {
-        isBold: ctx.editor?.isActive("bold") ?? false,
-        canBold: ctx.editor?.can().chain().toggleBold().run() ?? false,
-        isItalic: ctx.editor?.isActive("italic") ?? false,
-        canItalic: ctx.editor?.can().chain().toggleItalic().run() ?? false,
-        isParagraph: ctx.editor?.isActive("paragraph") ?? false,
-        isUnderline: ctx.editor?.isActive("underline") ?? false,
-        canUnderline:
-          ctx.editor?.can().chain().toggleUnderline().run() ?? false,
-        isBulletList: ctx.editor?.isActive("bulletList") ?? false,
-        isOrderedList: ctx.editor?.isActive("orderedList") ?? false,
-        canUndo: ctx.editor?.can().chain().undo().run() ?? false,
-        canRedo: ctx.editor?.can().chain().redo().run() ?? false,
-      };
-    },
-  });
-
-  if (!editor) {
-    return <>loading...</>; // Prevent crash on initial render
-  }
-
-  return (
-    <div className="flex flex-row flex-wrap gap-1">
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().toggleBold().run();
-        }}
-        disabled={!editorState?.canBold}
-        className={`${
-          editorState?.isBold ? "bg-gray-600" : "bg-gray-400"
-        } inline-flex justify-center rounded-md border border-transparent  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2`}
-      >
-        Bold
-      </button>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().toggleItalic().run();
-        }}
-        disabled={!editorState?.canItalic}
-        className={`${
-          editorState?.isItalic ? "bg-gray-600" : "bg-gray-400"
-        } inline-flex justify-center rounded-md border border-transparent  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2`}
-      >
-        Italic
-      </button>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().setParagraph().run();
-        }}
-        className={`${
-          editorState?.isParagraph ? "bg-gray-600" : "bg-gray-400"
-        } inline-flex justify-center rounded-md border border-transparent  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2`}
-      >
-        Paragraph
-      </button>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().toggleUnderline().run();
-        }}
-        disabled={!editorState?.canUnderline}
-        className={`${
-          editorState?.isUnderline ? "bg-gray-600" : "bg-gray-400"
-        } inline-flex justify-center rounded-md border border-transparent  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2`}
-      >
-        Underline
-      </button>
-
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().toggleBulletList().run();
-        }}
-        className={`${
-          editorState?.isBulletList ? "bg-gray-600" : "bg-gray-400"
-        } inline-flex justify-center rounded-md border border-transparent  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2`}
-      >
-        Bullet list
-      </button>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().toggleOrderedList().run();
-        }}
-        className={`${
-          editorState?.isOrderedList ? "bg-gray-600" : "bg-gray-400"
-        } inline-flex justify-center rounded-md border border-transparent  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2`}
-      >
-        Ordered list
-      </button>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().undo().run();
-        }}
-        disabled={!editorState?.canUndo}
-        className="inline-flex justify-center rounded-md border border-transparent bg-gray-600  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-      >
-        Undo
-      </button>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          editor.chain().focus().redo().run();
-        }}
-        disabled={!editorState?.canRedo}
-        className="inline-flex justify-center rounded-md border border-transparent bg-gray-600  py-1 px-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-      >
-        Redo
-      </button>
+      <div className="flex flex-wrap justify-between gap-2 border-t border-gray-100 bg-gray-50 px-4 py-2 text-xs text-gray-500">
+        <span id={hintId}>
+          Select text to format it. Paste a URL to add a link.
+        </span>
+        <span>
+          {words} {words === 1 ? "word" : "words"}
+        </span>
+      </div>
     </div>
   );
 }
