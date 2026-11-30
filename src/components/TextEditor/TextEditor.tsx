@@ -46,11 +46,19 @@ export function TextEditor({ value, name, onChange }: TextEditorProps) {
 
   const state = useEditorState({
     editor,
-    selector: ({ editor }) => ({
-      empty: editor?.isEmpty ?? true,
-      words: editor?.getText().trim().split(/\s+/).filter(Boolean).length ?? 0,
-    }),
+    selector: ({ editor }) =>
+      editor
+        ? {
+            empty: editor.isEmpty,
+            words: editor.getText().trim().split(/\s+/).filter(Boolean).length,
+          }
+        : null,
   });
+  const empty = state?.empty ?? editor?.isEmpty ?? true;
+  const words =
+    state?.words ??
+    editor?.getText().trim().split(/\s+/).filter(Boolean).length ??
+    0;
 
   return (
     <div className="mt-2 overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
@@ -60,7 +68,7 @@ export function TextEditor({ value, name, onChange }: TextEditorProps) {
         <p className="p-3 text-sm text-gray-500">Loading editor…</p>
       )}
       <div className="relative">
-        {state?.empty && (
+        {empty && (
           <p
             aria-hidden="true"
             className="pointer-events-none absolute left-5 right-5 top-4 text-sm text-gray-400"
@@ -76,7 +84,7 @@ export function TextEditor({ value, name, onChange }: TextEditorProps) {
           Select text to format it. Paste a URL to add a link.
         </span>
         <span>
-          {state?.words ?? 0} {(state?.words ?? 0) === 1 ? "word" : "words"}
+          {words} {words === 1 ? "word" : "words"}
         </span>
       </div>
     </div>

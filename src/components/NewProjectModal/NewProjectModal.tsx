@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { TextEditor } from "../TextEditor/TextEditor";
 import type { TechOutput } from "@/server/api/routers/schema/tech.schema";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
@@ -80,7 +80,7 @@ export default function NewProjectModal({
 
   const [selectedTechs, setSelectedTechs] = useState<TechOutput[]>([]);
 
-  const { handleSubmit, register, reset, watch } = useForm({
+  const { handleSubmit, register, reset, control } = useForm({
     defaultValues: {
       title: '',
       description: ''
@@ -180,7 +180,7 @@ export default function NewProjectModal({
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
+              <Dialog.Panel className="relative w-full transform overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left shadow-xl transition-all sm:my-8 sm:max-w-3xl sm:p-6">
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   {/* @ts-ignore */}
                   <form onSubmit={handleSubmit(onSubmit)}>
@@ -346,11 +346,24 @@ React Native,react-native,https://example.com/icon.png`}
                             >
                               Description
                             </label>
-                            <TextEditor
-                              {...register("description", {
-                                required: true,
-                              })}
-                              value={watch("description")}
+                            <Controller
+                              name="description"
+                              control={control}
+                              rules={{ required: "Add a project description." }}
+                              render={({ field, fieldState }) => (
+                                <>
+                                  <TextEditor
+                                    name={field.name}
+                                    value={field.value}
+                                    onChange={event => field.onChange(event.target.value)}
+                                  />
+                                  {fieldState.error && (
+                                    <p role="alert" className="mt-2 text-sm text-red-600">
+                                      {fieldState.error.message}
+                                    </p>
+                                  )}
+                                </>
+                              )}
                             />
                           </div>
                         </div>
