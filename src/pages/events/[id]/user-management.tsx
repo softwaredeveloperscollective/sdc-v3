@@ -21,6 +21,7 @@ function UserManagement() {
   console.log(`EventId: ${eventId}`);
   const {
     data: usersNotAttending,
+    refetch: refetchUnassigned,
     isLoading: usersNotAttendingEventIsLoading,
     isError,
   } = api.events.getAllUsersAttendingEventButNotInProjects.useQuery(
@@ -28,6 +29,7 @@ function UserManagement() {
       eventId: router.query?.id as string,
     },
     {
+      enabled: !!eventId,
       onSuccess: (data) => {
         console.log(
           "Users not attending any project but part of the event:",
@@ -43,13 +45,13 @@ function UserManagement() {
   );
 
   const handleAssignUsers = async () => {
-    autoAssignUsers({
+    await autoAssignUsers({
       eventId,
     });
-    await event.refetch();
+    await Promise.all([event.refetch(), refetchUnassigned()]);
   };
 
-  const { mutate: autoAssignUsers, isLoading: isAutoAssignLoading } =
+  const { mutateAsync: autoAssignUsers, isLoading: isAutoAssignLoading } =
     api.events.autoAssignUsersToProjects.useMutation({
       onSuccess: (data: any) => {
         // console.log("Users successfully assigned to projects.");
