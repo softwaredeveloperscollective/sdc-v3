@@ -21,7 +21,7 @@ import {
   TabPanel,
   ChakraProvider,
 } from "@chakra-ui/react";
-import EventCard from "./EventCard";
+import EventList from "@/components/Events/EventList";
 import { useRouter } from "next/router";
 
 const POLL_INTERVAL =
@@ -59,7 +59,7 @@ export default function EventsPage() {
   }
 
   const currentQuery = chapterId ? eventsByChapterQuery : allEventsQuery;
-  const { data: events = [], isLoading, isError, error } = currentQuery;
+  const { data: events = [], isLoading, isError, isFetching } = currentQuery;
 
   const now = new Date();
   now.setHours(now.getHours() - 24);
@@ -95,18 +95,24 @@ export default function EventsPage() {
 
           <TabPanels>
             <TabPanel>
-              <div className="mx-16 mt-6 grid gap-16 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-12">
-                {upcoming?.map((post, index) => (
-                  <EventCard key={post.id ?? index} event={post} />
-                ))}
-              </div>
+              <EventList
+                events={upcoming}
+                isLoading={isLoading}
+                isError={isError}
+                isFetching={isFetching}
+                onRetry={() => { void currentQuery.refetch(); }}
+                emptyMessage={chapterId ? "No upcoming events for this chapter." : "No upcoming events yet."}
+              />
             </TabPanel>
             <TabPanel>
-              <div className="mx-16 mt-6 grid gap-16 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-12">
-                {past?.map((post, index) => (
-                  <EventCard key={post.id ?? index} event={post} />
-                ))}
-              </div>
+              <EventList
+                events={past}
+                isLoading={isLoading}
+                isError={isError}
+                isFetching={isFetching}
+                onRetry={() => { void currentQuery.refetch(); }}
+                emptyMessage={chapterId ? "No past events for this chapter." : "No past events yet."}
+              />
             </TabPanel>
           </TabPanels>
         </Tabs>
