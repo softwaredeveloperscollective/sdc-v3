@@ -40,7 +40,6 @@ export default function UserTechsModal({
   const handleTechEdit = async () => {
     if (!userId || !ogTechs) return;
     await updateUser({
-      id: userId,
       techs: selectedTechs.map((tech: TechOutput) => tech.id),
       ogTechs: ogTechs.map((tech) => tech.id),
     });

@@ -88,7 +88,6 @@ export const userRouter = createTRPCRouter({
   update: protectedProcedure
     .input(
       z.object({
-        id: z.string(),
         title: z.string().optional(),
         github: z.string().optional(),
         twitter: z.string().optional(),
@@ -101,7 +100,7 @@ export const userRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       return await ctx.prisma.user.update({
         where: {
-          id: input.id,
+          id: ctx.session.user.id,
         },
         data: {
           ...(input.title && {

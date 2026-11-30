@@ -5,6 +5,7 @@ import UserCard from "@/components/User/UserCard";
 import UserForm from "@/components/UserForm/UserForm";
 import UserTechsModal from "@/components/UserTechsModal/UserTechsModal";
 import { api } from "@/utils/api";
+import useUserSession from "@/hooks/useUserSession";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import type { TechOutput } from "@/server/api/routers/schema/tech.schema";
@@ -19,6 +20,7 @@ export interface ProfileEditProps {
 
 export default function UserDetail() {
   const router = useRouter();
+  const currentUser = useUserSession();
   const utils = api.useContext();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedTechs, setSelectedTechs] = useState<TechOutput[]>([]);
@@ -47,7 +49,6 @@ export default function UserDetail() {
 
   const onSubmit = async (data: ProfileEditProps) => {
     await updateUser({
-      id: router.query.id as string,
       title: data.title,
       github: data.github,
       twitter: data.twitter,
@@ -65,6 +66,7 @@ export default function UserDetail() {
     <div className="flex flex-col items-center justify-center pt-10">
       <UserCard userData={userData} />
 
+      {currentUser?.id === userData?.id && currentUser && (
       <div className="w-96 space-y-6 pt-8 sm:space-y-5 sm:pt-10">
         <UserForm user={userData} onSubmit={onSubmit} setIsOpen={setIsOpen} />
         <UserTechsModal
@@ -77,6 +79,7 @@ export default function UserDetail() {
           setSelectedTechs={setSelectedTechs}
         />
       </div>
+      )}
     </div>
   );
 }

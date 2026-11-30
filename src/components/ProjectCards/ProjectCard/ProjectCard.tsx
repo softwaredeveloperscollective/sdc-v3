@@ -57,7 +57,7 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
     await createComment({
       comment: data.comment,
       projectId: project.id,
-      authorId: user?.id || "",
+
     });
 
     reset();
@@ -94,7 +94,7 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const { data: likeExists } = api.likes.findUnique.useQuery(
     {
       projectId: project?.id,
-      userId: user?.id || "",
+
     },
     {
       enabled: !!user?.id,
@@ -157,7 +157,7 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
     console.log("userID: ", user?.role);
     await attendEvent({
       eventId: project.eventId || "",
-      userId: user?.id || "",
+
     });
   };
 
@@ -173,14 +173,14 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const handleJoinProject = async () => {
     await joinProject({
       projectId: project.id,
-      userId: user?.id || "",
+
     });
 
     // add user to the event if not already not attending
     if (!isUserAttendingEvent) {
       await attendEvent({
         eventId: project.eventId,
-        userId: user?.id || "",
+
       });
     }
   };
@@ -188,7 +188,7 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const handleLeaveProject = async () => {
     await leaveProject({
       projectId: project.id,
-      userId: user?.id || "",
+
     });
   };
 
@@ -219,7 +219,7 @@ export default function ProjectCard({ project, isUserAttendEvent }: ProjectCardP
   const handleUpvote = async () => {
     await mutateAsync({
       projectId: project.id,
-      userId: user?.id || "",
+
     });
   };
 
