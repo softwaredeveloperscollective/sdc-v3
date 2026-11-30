@@ -1,22 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { appRouter } from '@/server/api/root';
-import { createTRPCContext } from '@/server/api/trpc';
+import { syncGitHubContributors } from '@/server/schedules/syncContributors';
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET ?? ''}`) {
+  if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized at Cron' });
   }
 
   try {
-    // Create tRPC context
-    const ctx = await createTRPCContext({ req, res });
-
-    // Use createCaller to invoke the mutation as it would be from the client
-    const caller = appRouter.createCaller(ctx);
-    const result = await caller.contributors.updateFromGitHub();
+    const result = await syncGitHubContributors();
 
     res.status(200).json({
       ...result,
