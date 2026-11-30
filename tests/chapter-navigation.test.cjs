@@ -56,3 +56,15 @@ test('failed regeneration throws so Next keeps the last successful page', async 
     else process.env.DATABASE_URL = oldUrl;
   }
 });
+
+test('an unavailable build database preserves the client fallback and retries generation', async () => {
+  const oldUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://local-test';
+  database.chapter = { findMany: async () => { throw new Error('Missing preview table'); } };
+  try {
+    assert.deepEqual(await getChapterNavigationProps({ revalidateReason: 'build' }), { props: {}, revalidate: 60 });
+  } finally {
+    if (oldUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = oldUrl;
+  }
+});
