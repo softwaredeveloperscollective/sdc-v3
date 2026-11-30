@@ -1,4 +1,5 @@
 import ContributorsThanks from "@/components/Contributor/Contributor";
+import Fundraiser from "@/components/Fundraiser/Fundraiser";
 import type { NextPage } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -188,6 +189,8 @@ const Home: NextPage = () => {
         </div>
       </section>
       
+      <Fundraiser />
+
       {/* Contributors Section */}
       <section className="bg-gray-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
