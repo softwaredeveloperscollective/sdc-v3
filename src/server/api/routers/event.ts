@@ -210,13 +210,12 @@ export const eventRouter = createTRPCRouter({
     .input(
       z.object({
         eventId: z.string(),
-        userId: z.string(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       return ctx.prisma.user.update({
         where: {
-          id: input.userId,
+          id: ctx.session.user.id,
         },
         data: {
           memberOfEvents: {
@@ -336,13 +335,12 @@ export const eventRouter = createTRPCRouter({
     .input(
       z.object({
         eventId: z.string(),
-        userId: z.string(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       return ctx.prisma.user.update({
         where: {
-          id: input.userId,
+          id: ctx.session.user.id,
         },
         data: {
           memberOfEvents: {

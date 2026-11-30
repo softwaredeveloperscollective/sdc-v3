@@ -51,7 +51,7 @@ export default function EventDetailHeader({
     setLoading(true);
     await attendEvent({
       eventId: eventId || "",
-      userId: user?.id || "",
+
     });
     setLoading(false);
   };
@@ -77,7 +77,7 @@ export default function EventDetailHeader({
   const handleLeaveEvent = async () => {
     await leaveEvent({
       eventId: eventId || "",
-      userId: user?.id || "",
+
     });
   };
 

@@ -13,7 +13,6 @@ export const projectRouter = createTRPCRouter({
         description: z.string(),
         eventId: z.string(),
         techs: z.array(z.string()),
-        authorId: z.string(),
       })
     )
     .mutation(({ ctx, input }) => {
@@ -28,7 +27,7 @@ export const projectRouter = createTRPCRouter({
           },
           author: {
             connect: {
-              id: input.authorId,
+              id: ctx.session.user.id,
             },
           },
           techs: {
@@ -47,7 +46,7 @@ export const projectRouter = createTRPCRouter({
               description: input.description,
               author: {
                 connect: {
-                  id: input.authorId,
+                  id: ctx.session.user.id,
                 },
               },
           },},
@@ -61,7 +60,6 @@ export const projectRouter = createTRPCRouter({
       description: z.string(),
       eventId: z.string(),
       techs: z.array(z.string()),
-      authorId: z.string(),
       superProjectId: z.string(),
     })
   )
@@ -77,7 +75,7 @@ export const projectRouter = createTRPCRouter({
         },
         author: {
           connect: {
-            id: input.authorId,
+            id: ctx.session.user.id,
           },
         },
         techs: {
@@ -140,7 +138,6 @@ export const projectRouter = createTRPCRouter({
       z.object({
         comment: z.string(),
         projectId: z.string(),
-        authorId: z.string(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -154,7 +151,7 @@ export const projectRouter = createTRPCRouter({
           },
           user: {
             connect: {
-              id: input.authorId,
+              id: ctx.session.user.id,
             },
           },
         },
@@ -317,13 +314,12 @@ export const projectRouter = createTRPCRouter({
     .input(
       z.object({
         projectId: z.string(),
-        userId: z.string(),
       })
     )
     .mutation(async ({ ctx, input }) => {
       return ctx.prisma.user.update({
         where: {
-          id: input.userId,
+          id: ctx.session.user.id,
         },
         data: {
           memberOfProjects: {
@@ -339,13 +335,12 @@ export const projectRouter = createTRPCRouter({
     .input(
       z.object({
         projectId: z.string(),
-        userId: z.string(),
       })
     )
     .mutation(async ({ ctx, input }) => {
       return ctx.prisma.user.update({
         where: {
-          id: input.userId,
+          id: ctx.session.user.id,
         },
         data: {
           memberOfProjects: {

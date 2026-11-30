@@ -139,7 +139,7 @@ export default function NewProjectModal({
         name: data.title,
         description: data.description,
         techs: selectedTechs.map(tech => tech.id),
-        authorId: userId || "",
+
         eventId: eventUuid?.toString() || "",
       };
       await createProject(newProjectObj);

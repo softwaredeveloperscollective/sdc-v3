@@ -6,7 +6,6 @@ export const likeRouter = createTRPCRouter({
     .input(
       z.object({
         projectId: z.string(),
-        userId: z.string(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -14,7 +13,7 @@ export const likeRouter = createTRPCRouter({
         where: {
           projectId_userId: {
             projectId: input.projectId,
-            userId: input.userId,
+            userId: ctx.session.user.id,
           },
         },
       });
@@ -24,7 +23,7 @@ export const likeRouter = createTRPCRouter({
           where: {
             projectId_userId: {
               projectId: input.projectId,
-              userId: input.userId,
+              userId: ctx.session.user.id,
             },
           },
         });
@@ -39,7 +38,7 @@ export const likeRouter = createTRPCRouter({
           },
           user: {
             connect: {
-              id: input.userId,
+              id: ctx.session.user.id,
             },
           },
         },
@@ -50,7 +49,6 @@ export const likeRouter = createTRPCRouter({
     .input(
       z.object({
         projectId: z.string(),
-        userId: z.string(),
       })
     )
     .query(async ({ ctx, input }) => {
@@ -58,7 +56,7 @@ export const likeRouter = createTRPCRouter({
         where: {
           projectId_userId: {
             projectId: input.projectId,
-            userId: input.userId,
+            userId: ctx.session.user.id,
           },
         },
       });
