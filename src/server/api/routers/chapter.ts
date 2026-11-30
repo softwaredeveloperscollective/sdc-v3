@@ -17,7 +17,13 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { slugify } from "@/helpers/slugify";
 
+import { getChapterNavigation } from "@/server/queries/chapterNavigation";
+
 export const chapterRouter = createTRPCRouter({
+  getNavigation: publicProcedure
+    .output(z.array(z.object({ id: z.string(), name: z.string() })))
+    .query(({ ctx }) => getChapterNavigation(ctx.prisma)),
+
   getAll: publicProcedure
     .output(z.array(chapterOutputSchema))
     .query(async ({ ctx }) => {
