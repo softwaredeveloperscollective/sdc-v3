@@ -211,7 +211,9 @@ const HamburgerNavigationBar = ({
   );
 };
 
-export default function NavBar() {
+import { CHAPTER_NAVIGATION_STALE_TIME, type ChapterNavigationProps } from "@/utils/chapterNavigation";
+
+export default function NavBar({ chapterNavigation }: ChapterNavigationProps) {
   const [isManageMembersOpen, setIsManageMembersOpen] = useState(false);
   const [isManageChaptersOpen, setIsManageChaptersOpen] = useState(false);
   const [isManageTechStacksOpen, setIsManageTechStacksOpen] = useState(false);
@@ -221,7 +223,11 @@ export default function NavBar() {
   const {
     data: chapters = [],
     isLoading: chaptersLoading,
-  } = api.chapters.getAll.useQuery();
+  } = api.chapters.getNavigation.useQuery(undefined, {
+    initialData: chapterNavigation?.chapters,
+    initialDataUpdatedAt: chapterNavigation?.updatedAt,
+    staleTime: CHAPTER_NAVIGATION_STALE_TIME,
+  });
 
   const user = useUserSession();
   const userIsEditor = useIsUserEditor();

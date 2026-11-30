@@ -147,3 +147,6 @@ function UserManagement() {
 }
 
 export default UserManagement;
+
+export { getChapterNavigationProps as getStaticProps } from "@/server/chapterNavigationProps";
+export { getChapterNavigationPaths as getStaticPaths } from "@/server/chapterNavigationProps";

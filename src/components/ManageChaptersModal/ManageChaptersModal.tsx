@@ -49,6 +49,7 @@ export default function ManageChaptersModal({
     onSuccess: async () => {
       await utils.chapters.getAllWithInactive.invalidate();
       await utils.chapters.getAll.invalidate();
+      await utils.chapters.getNavigation.invalidate();
       setShowCreateForm(false);
       setEditingChapterId(null);
       reset();
@@ -62,6 +63,7 @@ export default function ManageChaptersModal({
     onSuccess: async () => {
       await utils.chapters.getAllWithInactive.invalidate();
       await utils.chapters.getAll.invalidate();
+      await utils.chapters.getNavigation.invalidate();
       setShowCreateForm(false);
       setEditingChapterId(null);
       reset();
@@ -75,6 +77,7 @@ export default function ManageChaptersModal({
     onSuccess: async () => {
       await utils.chapters.getAllWithInactive.invalidate();
       await utils.chapters.getAll.invalidate();
+      await utils.chapters.getNavigation.invalidate();
     },
     onError: (error) => {
       alert(`Error deleting chapter: ${error.message}`);

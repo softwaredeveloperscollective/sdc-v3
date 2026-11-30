@@ -9,15 +9,17 @@ import NavBar from "@/components/NavBar/NavBar";
 import Footer from "@/components/Footer/Footer";
 import HeadTitle from "@/components/HeadTitle/HeadTitle";
 
-const MyApp: AppType<{ session: Session | null }> = ({
+import type { ChapterNavigationProps } from "@/utils/chapterNavigation";
+
+const MyApp: AppType<{ session: Session | null } & ChapterNavigationProps> = ({
   Component,
-  pageProps: { session, ...pageProps },
+  pageProps: { session, chapterNavigation, ...pageProps },
 }) => {
   return (
     <SessionProvider session={session}>
       <div className="h-screen">
         <HeadTitle />
-        <NavBar />
+        <NavBar chapterNavigation={chapterNavigation} />
         <Component {...pageProps} />
         <Footer />
       </div>

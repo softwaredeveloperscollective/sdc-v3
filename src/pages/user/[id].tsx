@@ -83,3 +83,6 @@ export default function UserDetail() {
     </div>
   );
 }
+
+export { getChapterNavigationProps as getStaticProps } from "@/server/chapterNavigationProps";
+export { getChapterNavigationPaths as getStaticPaths } from "@/server/chapterNavigationProps";

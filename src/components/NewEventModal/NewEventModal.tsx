@@ -49,7 +49,9 @@ export default function NewEventModal({
 
   const utils = api.useContext();
 
-  const { data: chapters } = api.chapters.getAll.useQuery();
+  const { data: chapters } = api.chapters.getNavigation.useQuery(undefined, {
+    enabled: isOpen,
+  });
 
   const cancelButtonRef = useRef(null);
 
