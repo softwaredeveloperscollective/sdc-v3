@@ -4,6 +4,18 @@ import {
   publicProcedure,
 } from "@/server/api/trpc";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+
+const assertCanManage = (
+  resource: { authorId?: string | null; userId?: string } | null,
+  user: { id: string; role: string },
+) => {
+  if (!resource) throw new TRPCError({ code: "NOT_FOUND" });
+  const ownerId = resource.userId ?? resource.authorId;
+  if (ownerId !== user.id && !["ADMIN", "MOD"].includes(user.role)) {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+};
 
 export const projectRouter = createTRPCRouter({
   create: protectedProcedure
@@ -166,6 +178,12 @@ export const projectRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const resource = await ctx.prisma.comment.findUnique({
+        where: { id: input.id },
+        select: { userId: true },
+      });
+      assertCanManage(resource, ctx.session.user);
+
       return ctx.prisma.comment.update({
         where: {
           id: input.id
@@ -183,6 +201,12 @@ export const projectRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const resource = await ctx.prisma.comment.findUnique({
+        where: { id: input.id },
+        select: { userId: true },
+      });
+      assertCanManage(resource, ctx.session.user);
+
       return ctx.prisma.comment.delete({
         where: {
           id: input.id
@@ -197,6 +221,12 @@ export const projectRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const resource = await ctx.prisma.project.findUnique({
+        where: { id: input.projectId },
+        select: { authorId: true },
+      });
+      assertCanManage(resource, ctx.session.user);
+
       return ctx.prisma.comment.deleteMany({
         where: {
           projectId: input.projectId
@@ -211,6 +241,12 @@ export const projectRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const resource = await ctx.prisma.project.findUnique({
+        where: { id: input.projectId },
+        select: { authorId: true },
+      });
+      assertCanManage(resource, ctx.session.user);
+
       const tx = await ctx.prisma.$transaction(async (prisma) => {
         // Delete all likes
         await prisma.like.deleteMany({
@@ -268,6 +304,8 @@ export const projectRouter = createTRPCRouter({
         where: { id: input.projectId },
         include: { techs: true }
       });
+
+      assertCanManage(existingProject, ctx.session.user);
 
       const existingTechIds = existingProject?.techs.map(t => t.id) || [];
       const newTechIds = input.techs;
