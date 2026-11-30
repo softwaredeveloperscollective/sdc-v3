@@ -7,7 +7,7 @@ import { formatDateForDisplay } from "@/helpers/dateFormatters";
 
 interface Event {
   id?: string | number;
-  date?: string;
+  date?: string | Date;
   startTime?: string;
   name?: string;
   description?: string;
