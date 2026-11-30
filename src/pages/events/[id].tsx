@@ -95,3 +95,6 @@ export default function EventDetailPage() {
     </main>
   );
 }
+
+export { getChapterNavigationProps as getStaticProps } from "@/server/chapterNavigationProps";
+export { getChapterNavigationPaths as getStaticPaths } from "@/server/chapterNavigationProps";

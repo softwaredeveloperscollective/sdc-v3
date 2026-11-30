@@ -202,3 +202,5 @@ const Home: NextPage = () => {
 };
 
 export default Home;
+
+export { getChapterNavigationProps as getStaticProps } from "@/server/chapterNavigationProps";

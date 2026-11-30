@@ -120,3 +120,5 @@ export default function EventsPage() {
     </ChakraProvider>
   );
 }
+
+export { getChapterNavigationProps as getStaticProps } from "@/server/chapterNavigationProps";

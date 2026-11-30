@@ -13,3 +13,5 @@ export default function JoinPage() {
     </div>
   );
 }
+
+export { getChapterNavigationProps as getStaticProps } from "@/server/chapterNavigationProps";

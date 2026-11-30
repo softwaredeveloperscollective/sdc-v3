@@ -24,3 +24,35 @@ test('anonymous navigation response excludes extra database fields', async () =>
 test('no active chapters returns an empty navigation list', async () => {
   assert.deepEqual(await getChapterNavigation({ chapter: { findMany: async () => [] } }), []);
 });
+
+const { getChapterNavigationProps, getChapterNavigationPaths } = require('../src/server/chapterNavigationProps');
+
+test('static page props preload navigation with a timestamp and five-minute revalidation', async () => {
+  const oldUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://local-test';
+  const chapters = [{ id: 'calgary', name: 'Calgary' }];
+  database.chapter = { findMany: async () => chapters };
+  try {
+    const before = Date.now();
+    const result = await getChapterNavigationProps({});
+    assert.deepEqual(result.props.chapterNavigation.chapters, chapters);
+    assert.ok(result.props.chapterNavigation.updatedAt >= before);
+    assert.equal(result.revalidate, 300);
+    assert.deepEqual(await getChapterNavigationPaths({}), { paths: [], fallback: 'blocking' });
+  } finally {
+    if (oldUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = oldUrl;
+  }
+});
+
+test('failed regeneration throws so Next keeps the last successful page', async () => {
+  const oldUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://local-test';
+  database.chapter = { findMany: async () => { throw new Error('Database unavailable'); } };
+  try {
+    await assert.rejects(getChapterNavigationProps({}), /Database unavailable/);
+  } finally {
+    if (oldUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = oldUrl;
+  }
+});
