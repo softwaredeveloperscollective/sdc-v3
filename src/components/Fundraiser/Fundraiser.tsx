@@ -4,6 +4,7 @@ const fundraiserUrl =
 export default function Fundraiser() {
   return (
     <section
+      id="support"
       aria-labelledby="fundraiser-heading"
       className="bg-emerald-50 py-16 sm:py-20"
     >
