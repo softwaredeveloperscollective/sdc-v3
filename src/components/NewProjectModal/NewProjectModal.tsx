@@ -181,6 +181,9 @@ export default function NewProjectModal({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative w-full transform overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left shadow-xl transition-all sm:my-8 sm:max-w-3xl sm:p-6">
+                <Dialog.Title className="mb-5 text-2xl font-bold tracking-tight text-gray-900">
+                  {mode === 'edit' ? 'Edit project' : 'Create a project'}
+                </Dialog.Title>
                 <div className="mt-5 md:col-span-2 md:mt-0">
                   {/* @ts-ignore */}
                   <form onSubmit={handleSubmit(onSubmit)}>
