@@ -208,8 +208,17 @@ export default function EventDetailHeader({
             )}
           </div>
         </div>
-        <aside className="shrink-0 self-start md:self-center">
+        <aside
+          aria-label="Share this event"
+          className="shrink-0 self-start text-center md:self-center"
+        >
           <QRCodeButton link={window.location.href} />
+          <p className="mt-3 text-sm font-semibold text-white">
+            Scan to join us
+          </p>
+          <p className="mt-1 text-xs text-slate-300">
+            Click the code to enlarge
+          </p>
         </aside>
       </div>
       <div className="px-6 py-7 sm:px-8">
