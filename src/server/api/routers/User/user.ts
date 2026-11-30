@@ -112,20 +112,20 @@ export const userRouter = createTRPCRouter({
           id: ctx.session.user.id,
         },
         data: {
-          ...(input.title && {
-            title: input.title,
+          ...(input.title !== undefined && {
+            title: input.title.trim() || null,
           }),
-          ...(input.github && {
-            github: input.github,
+          ...(input.github !== undefined && {
+            github: input.github.trim() || null,
           }),
-          ...(input.twitter && {
-            twitter: input.twitter,
+          ...(input.twitter !== undefined && {
+            twitter: input.twitter.trim() || null,
           }),
-          ...(input.linkedin && {
-            linkedin: input.linkedin,
+          ...(input.linkedin !== undefined && {
+            linkedin: input.linkedin.trim() || null,
           }),
-          ...(input.website && {
-            website: input.website,
+          ...(input.website !== undefined && {
+            website: input.website.trim() || null,
           }),
           ...(input.techs &&
             input.ogTechs && {
