@@ -5,6 +5,7 @@
 import {
   createTRPCRouter,
   protectedProcedure,
+  editorProcedure,
   publicProcedure,
 } from "@/server/api/trpc";
 import { z } from "zod";
@@ -155,7 +156,7 @@ export const eventRouter = createTRPCRouter({
       return event;
     }),
 
-  create: protectedProcedure
+  create: editorProcedure
     .input(createEventSchema)
     .mutation(async ({ ctx, input }) => {
       const {
@@ -181,7 +182,7 @@ export const eventRouter = createTRPCRouter({
       return event;
     }),
 
-  update: protectedProcedure
+  update: editorProcedure
     .input(
       createEventSchema.extend({
         id: z.string(),
@@ -244,7 +245,7 @@ export const eventRouter = createTRPCRouter({
   //     return attendees ? attendees.users : [];
   //   }),
 
-  getAllUsersAttendingEventButNotInProjects: protectedProcedure
+  getAllUsersAttendingEventButNotInProjects: editorProcedure
     .input(
       z.object({
         eventId: z.string(),
@@ -268,7 +269,7 @@ export const eventRouter = createTRPCRouter({
       return usersAttendingEventNotInProjects;
     }),
 
-  autoAssignUsersToProjects: protectedProcedure
+  autoAssignUsersToProjects: editorProcedure
     .input(z.object({ eventId: z.string() })) // Taking event ID as input
     .mutation(async ({ ctx, input }) => {
       // Fetch users attending the specific event and not in any project

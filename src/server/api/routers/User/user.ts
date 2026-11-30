@@ -1,6 +1,7 @@
 import {
   createTRPCRouter,
   protectedProcedure,
+  adminProcedure,
   publicProcedure,
 } from "@/server/api/trpc";
 import { z } from "zod";
@@ -41,7 +42,7 @@ export const userRouter = createTRPCRouter({
     return admins;
   }),
 
-  updateRole: protectedProcedure
+  updateRole: adminProcedure
     .input(
       z.object({
         id: z.string(),
